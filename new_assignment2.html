@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Assignment 2</title>
+  <style>
+    body {
+      font-family: Verdana, sans-serif;
+      background-color: #f5f0ff;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      background-color: #7b4fa6;
+      color: white;
+      padding: 15px;
+      border-radius: 6px;
+    }
+
+    h2 {
+      color: #7b4fa6;
+      margin-top: 0;
+    }
+
+    .box {
+      background-color: white;
+      border-left: 5px solid #7b4fa6;
+      padding: 20px;
+      margin-bottom: 30px;
+      border-radius: 4px;
+    }
+
+    /* TABLE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #7b4fa6;
+      color: white;
+      padding: 9px 10px;
+      text-align: left;
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f4ff;
+    }
+
+    .pass { color: green; font-weight: bold; }
+    .fail { color: red; font-weight: bold; }
+
+    .class-title {
+      font-weight: bold;
+      color: #7b4fa6;
+      margin-top: 18px;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    /* FORM */
+    .form-row {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    input[type="text"], input[type="password"] {
+      padding: 8px;
+      width: 280px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    input.good { border-color: green; }
+    input.bad  { border-color: red; }
+
+    .msg {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .msg.ok    { color: green; }
+    .msg.error { color: red; }
+
+    button {
+      padding: 8px 16px;
+      background-color: #7b4fa6;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    button:hover {
+      background-color: #5e3a80;
+    }
+
+    #submit-msg {
+      margin-top: 12px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>JavaScript & DOM — Assignment 2</h1>
+
+  <!-- ====== TASK 1: STUDENT SCORES ====== -->
+  <div class="box">
+    <h2>Task 1: Student Score Calculator</h2>
+
+    <div class="class-title">Class X</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>MTH101</th>
+          <th>ENG101</th>
+          <th>PHY101</th>
+          <th>Average</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="bodyX"></tbody>
+    </table>
+
+    <div class="class-title">Class Y</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>MTH101</th>
+          <th>ENG101</th>
+          <th>PHY101</th>
+          <th>Average</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="bodyY"></tbody>
+    </table>
+  </div>
+
+
+  <!-- ====== TASK 2: FORM VALIDATOR ====== -->
+  <div class="box">
+    <h2>Task 2: Account Registration Form</h2>
+
+    <div class="form-row">
+      <label>Full Name</label>
+      <input type="text" id="fullname" placeholder="e.g. John Doe" oninput="checkName()" />
+      <div class="msg" id="nameMsg"></div>
+    </div>
+
+    <div class="form-row">
+      <label>Email Address</label>
+      <input type="text" id="email" placeholder="e.g. john@gmail.com" oninput="checkEmail()" />
+      <div class="msg" id="emailMsg"></div>
+    </div>
+
+    <div class="form-row">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter password" oninput="checkPassword()" />
+      <div class="msg" id="passwordMsg"></div>
+    </div>
+
+    <div class="form-row">
+      <label>Nigerian Phone Number</label>
+      <input type="text" id="phone" placeholder="+2348012345678" oninput="checkPhone()" />
+      <div class="msg" id="phoneMsg"></div>
+    </div>
+
+    <button onclick="submitForm()">Register</button>
+    <div id="submit-msg"></div>
+  </div>
+
+
+  <script>
+
+    // ============================================================
+    //  TASK 1: STUDENT SCORE CALCULATOR
+    // ============================================================
+
+    let studentData = '{"classX":[{"name":"Kemi","MTH101":78,"ENG101":65,"PHY101":80},{"name":"Dare","MTH101":45,"ENG101":38,"PHY101":50},{"name":"Sola","MTH101":90,"ENG101":85,"PHY101":92},{"name":"Lara","MTH101":55,"ENG101":60,"PHY101":48}],"classY":[{"name":"Bolu","MTH101":33,"ENG101":40,"PHY101":29},{"name":"Tobi","MTH101":70,"ENG101":75,"PHY101":68},{"name":"Zara","MTH101":88,"ENG101":91,"PHY101":84},{"name":"Femi","MTH101":52,"ENG101":47,"PHY101":55}]}';
+
+    let sData = JSON.parse(studentData);
+
+    function fillTable(students, tbodyId, s1, s2, s3) {
+      let tbody = document.getElementById(tbodyId);
+      tbody.innerHTML = "";
+
+      for (let i = 0; i < students.length; i++) {
+        let s = students[i];
+        let avg = (s[s1] + s[s2] + s[s3]) / 3;
+        let avgFixed = avg.toFixed(1);
+        let status = avg >= 50 ? "Pass" : "Fail";
+        let cls = avg >= 50 ? "pass" : "fail";
+
+        tbody.innerHTML += "<tr>" +
+          "<td>" + s.name + "</td>" +
+          "<td>" + s[s1] + "</td>" +
+          "<td>" + s[s2] + "</td>" +
+          "<td>" + s[s3] + "</td>" +
+          "<td>" + avgFixed + "</td>" +
+          '<td class="' + cls + '">' + status + "</td>" +
+          "</tr>";
+      }
+    }
+
+    fillTable(sData.classX, "bodyX", "MTH101", "ENG101", "PHY101");
+    fillTable(sData.classY, "bodyY", "MTH101", "ENG101", "PHY101");
+
+
+    // ============================================================
+    //  TASK 2: REGISTRATION FORM VALIDATOR
+    // ============================================================
+
+    function checkName() {
+      let input = document.getElementById("fullname");
+      let msg = document.getElementById("nameMsg");
+      let val = input.value.trim();
+
+      // at least two words, letters and spaces only
+      let regex = /^[a-zA-Z]+ [a-zA-Z]+/;
+
+      if (val === "") {
+        msg.innerHTML = "";
+        msg.className = "msg";
+        input.className = "";
+        return false;
+      }
+
+      if (regex.test(val)) {
+        msg.innerHTML = "✅ Name looks good!";
+        msg.className = "msg ok";
+        input.className = "good";
+        return true;
+      } else {
+        msg.innerHTML = "❌ Please enter your first and last name.";
+        msg.className = "msg error";
+        input.className = "bad";
+        return false;
+      }
+    }
+
+    function checkEmail() {
+      let input = document.getElementById("email");
+      let msg = document.getElementById("emailMsg");
+      let val = input.value.trim();
+
+      let regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (val === "") {
+        msg.innerHTML = "";
+        msg.className = "msg";
+        input.className = "";
+        return false;
+      }
+
+      if (regex.test(val)) {
+        msg.innerHTML = "✅ Valid email address!";
+        msg.className = "msg ok";
+        input.className = "good";
+        return true;
+      } else {
+        msg.innerHTML = "❌ Please enter a valid email (e.g. name@example.com).";
+        msg.className = "msg error";
+        input.className = "bad";
+        return false;
+      }
+    }
+
+    function checkPassword() {
+      let input = document.getElementById("password");
+      let msg = document.getElementById("passwordMsg");
+      let val = input.value;
+
+      // min 8 chars, 1 uppercase, 1 number, 1 special char
+      let regex = /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
+
+      if (val === "") {
+        msg.innerHTML = "";
+        msg.className = "msg";
+        input.className = "";
+        return false;
+      }
+
+      if (regex.test(val)) {
+        msg.innerHTML = "✅ Strong password!";
+        msg.className = "msg ok";
+        input.className = "good";
+        return true;
+      } else {
+        msg.innerHTML = "❌ Password needs 8+ chars, 1 uppercase, 1 number, 1 special character.";
+        msg.className = "msg error";
+        input.className = "bad";
+        return false;
+      }
+    }
+
+    function checkPhone() {
+      let input = document.getElementById("phone");
+      let msg = document.getElementById("phoneMsg");
+      let val = input.value.trim();
+
+      // +234 followed by 10 digits
+      let regex = /^\+234\d{10}$/;
+
+      if (val === "") {
+        msg.innerHTML = "";
+        msg.className = "msg";
+        input.className = "";
+        return false;
+      }
+
+      if (regex.test(val)) {
+        msg.innerHTML = "✅ Valid Nigerian number!";
+        msg.className = "msg ok";
+        input.className = "good";
+        return true;
+      } else {
+        msg.innerHTML = "❌ Must start with +234 followed by 10 digits.";
+        msg.className = "msg error";
+        input.className = "bad";
+        return false;
+      }
+    }
+
+    function submitForm() {
+      let n = checkName();
+      let e = checkEmail();
+      let p = checkPassword();
+      let ph = checkPhone();
+      let msgDiv = document.getElementById("submit-msg");
+
+      if (n && e && p && ph) {
+        msgDiv.innerHTML = "✅ Registration successful!";
+        msgDiv.style.color = "green";
+      } else {
+        msgDiv.innerHTML = "❌ Please fix the errors before submitting.";
+        msgDiv.style.color = "red";
+      }
+    }
+
+  </script>
+
+</body>
+</html>
